@@ -35,7 +35,7 @@ En esta sección se detallan los componentes electrónicos seleccionados para el
 
 - **Placa de desarrollo:** STMicroelectronics NUCLEO-F103RB, basada en el microcontrolador STM32F103RBT6 (núcleo ARM Cortex-M3 operando a 72 MHz mediante reloj externo en modo *bypass*, 128 KB de memoria Flash y 20 KB de SRAM).
 - **Interfaz de entrada del usuario:** un bloque *DIP-Switch* de 4 posiciones para selección de modo de operación y perfil de visualización, un pulsador táctil de confirmación y un potenciómetro lineal de 10 kΩ para el ajuste analógico de ganancia (con capacitor de filtrado de 100 nF).
-- **Indicadores locales:** LED integrado `LD2` para estado normal (*heartbeat*), LED rojo de 5 mm para indicación visual de falla y un *buzzer* activo de 5 V comandado mediante un transistor NPN BC547 para alerta sonora.
+- **Indicadores locales:** LED integrado `LD2` para estado normal (*heartbeat*), un *buzzer* activo de 5 V comandado mediante un transistor NPN BC547 para alerta sonora.
 
 ### 2.2. Hardware adicional
 
