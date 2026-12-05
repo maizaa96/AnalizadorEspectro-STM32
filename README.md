@@ -126,7 +126,11 @@ En la tabla 1 se resume la distribución de los canales de `DMA1` del STM32F103R
 
 | Canal DMA1 | Periférico asignado | Modo y ancho de dato | Función en el sistema |
 | :--- | :--- | :--- | :--- |
+<<<<<<< HEAD
 | Canal 1 | `ADC1` | Circular, *Half-Word* (16 bits) | Doble *buffer* de 512 muestras de audio a 16 kHz. |
+=======
+| Canal 1 | `ADC1` | Circular, *Half-Word* (16 bits) | Doble *buffer* de 512 muestras de audio a 32 kHz. |
+>>>>>>> 29abc6d97b0c0d0c812c243d2cd2b3d2623f65fb
 | Canal 2 | `TIM1_CH1` | Normal, *Half-Word* (16 bits) | Envío de señal PWM a 800 kHz hacia la matriz WS2812B. |
 | Canal 4 | `USART1_TX` | Normal, *Byte* (8 bits) | Transmisión no bloqueante de telemetría hacia el HM-10. |
 | Canal 6 | `I2C1_TX` | Normal, *Byte* (8 bits) | Envío paginado de comandos y datos hacia el OLED SSD1306. |
@@ -262,4 +266,8 @@ Durante la elaboración del trabajo se emplearon asistentes de IA generativa com
 
 [5] Texas Instruments, *SN74AHCT125 Quadruple Bus Buffer Gates with 3-State Outputs Datasheet*, Rev. N, 2023.
 
+<<<<<<< HEAD
 [6] R. N. Bracewell, "The Fast Hartley Transform," *Proceedings of the IEEE*, vol. 72, no. 8, pp. 1010–1018, Aug. 1984.
+=======
+[6] R. N. Bracewell, "The Fast Hartley Transform," *Proceedings of the IEEE*, vol. 72, no. 8, pp. 1010–1018, Aug. 1984.
+>>>>>>> 29abc6d97b0c0d0c812c243d2cd2b3d2623f65fb
