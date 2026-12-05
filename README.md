@@ -71,13 +71,16 @@ En esta sección se detalla la lógica de operación del analizador de espectro.
 
 1. **Modo `NORMAL`:** el sistema adquiere la señal de audio de forma continua, ejecuta la FHT, aplica el escalado logarítmico en ocho bandas y actualiza la matriz WS2812B, el display OLED (mostrando el modo activo y la frecuencia pico) y la telemetría por BLE. Si se detecta saturación sostenida (*clipping*) en la entrada del ADC o una condición de error interno, transiciona al modo `FALLA`.
 2. **Modo `SET_UP`:** al accionar el *DIP-Switch* `DIP_SW0`, el equipo pausa la representación espectral normal y habilita un menú de configuración en la pantalla OLED. El usuario ajusta la ganancia mediante el potenciómetro (`ADC2`) y el perfil de visualización mediante los *DIP-Switches* auxiliares. Al presionar el botón de confirmación (`BTN_OK`), los parámetros se guardan en memoria Flash interna y el sistema retorna a `NORMAL` al desactivar `DIP_SW0`.
-3. **Modo `FALLA`:** ante una condición de saturación crítica o falla de periférico, el sistema detiene la actualización normal de la matriz, enciende de manera intermitente el LED rojo de alerta, activa el *buzzer* de aviso y reporta el código de falla en el OLED y vía BLE. El retorno al modo `NORMAL` se produce una vez despejada la condición de falla y confirmada por el usuario mediante `BTN_OK`.
+3. **Modo `FALLA`:** ante una condición de saturación (clipping) en la entrada del ADC, el sistema detiene la visualización normal del espectro, activa el buzzer de alerta y muestra un aviso de saturación en la pantalla OLED (reportando también el estado vía BLE). El retorno automático al modo NORMAL se produce cuando la señal vuelve dentro del rango admisible del ADC, o bien transiciona al modo SET_UP si el usuario acciona DIP_SW0.
 
 En la figura 2 se presenta el diagrama de estados (*Statechart*) correspondiente a la tarea principal del sistema.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> ST_SYS_NORMAL : Init / Cargar config Flash
+    state check_init <<choice>>
+    [*] --> check_init : Init / Cargar config Flash
+    check_init --> ST_SYS_NORMAL : [DIP_SW0 == 0]
+    check_init --> ST_SYS_SET_UP : [DIP_SW0 == 1] / Pausar análisis, mostrar menú OLED
 
     state ST_SYS_NORMAL {
         [*] --> Adquisicion_Activa
@@ -86,17 +89,18 @@ stateDiagram-v2
         Actualizar_Salidas --> Adquisicion_Activa : Tick 1 ms
     }
 
-    ST_SYS_NORMAL --> ST_SYS_SET_UP : EV_SYS_SETUP_ON [DIP_SW0 == 1] / Mostrar menú OLED
-    ST_SYS_SET_UP --> ST_SYS_NORMAL : EV_SYS_SETUP_OFF [DIP_SW0 == 0] / Reanudar ADC1
+    ST_SYS_NORMAL --> ST_SYS_SET_UP : EV_SYS_SETUP_ON [DIP_SW0 == 1] / Pausar análisis, mostrar menú OLED
+    ST_SYS_SET_UP --> ST_SYS_NORMAL : EV_SYS_SETUP_OFF [DIP_SW0 == 0] / Reanudar análisis
 
     state ST_SYS_SET_UP {
         [*] --> Editar_Parametros
         Editar_Parametros --> Guardar_Flash : EV_SYS_BTN_OK / Pausar TIM3, escribir Flash
-        Guardar_Flash --> Editar_Parametros : EV_FLASH_OK / Confirmar en OLED
+        Guardar_Flash --> Editar_Parametros : EV_FLASH_OK / Reanudar TIM3, confirmar en OLED
     }
 
-    ST_SYS_NORMAL --> ST_SYS_FALLA : EV_SYS_CLIPPING_CRITICO / Activar LED rojo y buzzer
-    ST_SYS_FALLA --> ST_SYS_NORMAL : EV_SYS_BTN_OK [Señal en rango] / Apagar alertas
+    ST_SYS_NORMAL --> ST_SYS_FALLA : EV_SYS_CLIPPING_CRITICO / Activar buzzer y aviso OLED
+    ST_SYS_FALLA --> ST_SYS_NORMAL : EV_SYS_SENAL_EN_RANGO / Apagar buzzer y aviso
+    ST_SYS_FALLA --> ST_SYS_SET_UP : EV_SYS_SETUP_ON [DIP_SW0 == 1] / Apagar buzzer, mostrar menú OLED
 ```
 
 *Figura 2: Diagrama de estados (Statechart) de la máquina de estados principal (`task_system`).*
