@@ -86,8 +86,12 @@ stateDiagram-v2
 
     state MODO_NORMAL {
         [*] --> ADQUISICION_ACTIVA
+        ADQUISICION_ACTIVA : entry / put_actuator_status_led(RUN, true)
+        ADQUISICION_ACTIVA : entry / put_actuator_buzzer(false)
         ADQUISICION_ACTIVA : do / Esperar buffer DMA (256 muestras)
+
         PROCESAR_FHT : do / Ejecutar FHT 256 pts + Alpha Max Beta Min
+
         ACTUALIZAR_SALIDAS : entry / put_actuator_matrix(ESPECTRO)
         ACTUALIZAR_SALIDAS : entry / put_actuator_oled(MODO_NORMAL)
         ACTUALIZAR_SALIDAS : entry / put_actuator_bt(TELEMETRIA_ON)
@@ -96,12 +100,10 @@ stateDiagram-v2
         PROCESAR_FHT --> ACTUALIZAR_SALIDAS : EV_DSP_DONE
         ACTUALIZAR_SALIDAS --> ADQUISICION_ACTIVA : Tick 1 ms
     }
-    MODO_NORMAL : entry / put_actuator_status_led(RUN, true)
-    MODO_NORMAL : entry / put_actuator_buzzer(false)
-    MODO_NORMAL : exit / put_actuator_status_led(RUN, false)
 
     state MODO_SET_UP {
         [*] --> EDITAR_PARAMETROS
+        EDITAR_PARAMETROS : entry / put_actuator_status_led(RUN, false)
         EDITAR_PARAMETROS : entry / put_actuator_matrix(OFF)
         EDITAR_PARAMETROS : entry / put_actuator_oled(MODO_SETUP)
         EDITAR_PARAMETROS : do / Leer ADC2 (ganancia) y DIP_SW1..3
@@ -117,6 +119,7 @@ stateDiagram-v2
 
     state MODO_FALLA {
         [*] --> ALERTA_SATURACION
+        ALERTA_SATURACION : entry / put_actuator_status_led(RUN, false)
         ALERTA_SATURACION : entry / put_actuator_buzzer(true)
         ALERTA_SATURACION : entry / put_actuator_matrix(OFF)
         ALERTA_SATURACION : entry / put_actuator_oled(MODO_FALLA)
