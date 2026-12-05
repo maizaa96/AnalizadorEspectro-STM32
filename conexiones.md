@@ -34,7 +34,7 @@ Usa I2C1 a 400 kHz y trabaja directo a 3,3 V.
 | VCC | - | CN6 | Pin 4 (3V3) | Alimentación de 3,3 V. |
 | GND | - | CN6 / CN5 | GND | Tierra común. |
 
-> Nota: los pines I2C del STM32F1 trabajan en open-drain sin pull-up interno. Casi todos los módulos SSD1306 ya traen pull-ups incorporados; si el módulo no los tiene, agregar dos resistencias de 4,7 kΩ desde SCL y SDA a 3,3 V.
+Los pines I2C del STM32F1 trabajan en open-drain sin pull-up interno. Casi todos los módulos SSD1306 ya traen pull-ups incorporados; si el módulo no los tiene, agregar dos resistencias de 4,7 kΩ desde SCL y SDA a 3,3 V.
 
 ## 4. Bluetooth BLE (HM-10)
 
