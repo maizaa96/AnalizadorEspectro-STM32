@@ -7,8 +7,10 @@
 **Materia:** Taller de Sistemas Embebidos (TA134) — 2.º Cuatrimestre 2026  
 **Curso:** [A COMPLETAR: Curso y docente a cargo]  
 **Integrantes:**
-- [A COMPLETAR: Apellido, Nombre] — Padrón: [A COMPLETAR]
-- [A COMPLETAR: Apellido, Nombre] — Padrón: [A COMPLETAR]
+- [MAIZARES, BRUNO] — Padrón: [A COMPLETAR]
+- [SORROZA, FAUSTO] — Padrón: [A COMPLETAR]
+- [CINGOLANI, CAMILO] — Padrón: [112.744]
+
 
 **Plataforma:** STMicroelectronics NUCLEO-F103RB (ARM Cortex-M3)  
 **Fecha de entrega:** 11/12/2026  
