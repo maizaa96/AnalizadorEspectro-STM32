@@ -65,7 +65,7 @@ Todas son activas en alto (SET).
 
 | Etiqueta | Pin MCU | Conector | Pin / Etiqueta | Conexión |
 | :--- | :--- | :--- | :--- | :--- |
-| LD2 (LED verde) | PA5 | CN5 | Pin 6 (D13) | Integrado en la Nucleo (heartbeat en modo NORMAL). No lleva cableado externo. |
+| LD2 | PA5 | CN5 | Pin 6 (D13) | Integrado en la Nucleo (heartbeat en modo NORMAL). No lleva cableado externo. |
 | BUZZER | PA6 | CN5 | Pin 5 (D12) | Resistencia de 1 kΩ a la base de un BC547, emisor a GND y colector al negativo del buzzer de 5 V. El positivo del buzzer va a 5V (CN6). |
 | LED_FALLA | PA7 | CN5 | Pin 4 (D11) | Resistencia de 330 Ω al ánodo (+) del LED rojo de 5 mm, cátodo (-) a GND. |
 
