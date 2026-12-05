@@ -126,7 +126,7 @@ En la tabla 1 se resume la distribución de los canales de `DMA1` del STM32F103R
 
 | Canal DMA1 | Periférico asignado | Modo y ancho de dato | Función en el sistema |
 | :--- | :--- | :--- | :--- |
-| Canal 1 | `ADC1` | Circular, *Half-Word* (16 bits) | Doble *buffer* de 512 muestras de audio a 16 kHz. |
+| Canal 1 | `ADC1` | Circular, *Half-Word* (16 bits) | Doble *buffer* de 512 muestras de audio a 32 kHz. |
 | Canal 2 | `TIM1_CH1` | Normal, *Half-Word* (16 bits) | Envío de señal PWM a 800 kHz hacia la matriz WS2812B. |
 | Canal 4 | `USART1_TX` | Normal, *Byte* (8 bits) | Transmisión no bloqueante de telemetría hacia el HM-10. |
 | Canal 6 | `I2C1_TX` | Normal, *Byte* (8 bits) | Envío paginado de comandos y datos hacia el OLED SSD1306. |
