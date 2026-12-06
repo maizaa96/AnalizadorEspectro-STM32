@@ -79,3 +79,27 @@ Todas son activas en alto (SET).
 | GND (Común) | CN6 / CN5 + Fuente externa | CN6: pines 6 y 7 / CN5: pin 7 | Unir todas las tierras en un mismo nodo: Nucleo, riel negativo de la protoboard y negativo (-) de la fuente externa. |
 
 Importante: nunca unir el positivo de la fuente externa (+5V_EXT) con el pin 5V de CN6 mientras la Nucleo esté enchufada por USB a la PC. Solo se unen las tierras (GND) para compartir referencia sin dañar la placa ni el USB.
+
+## 8. Configuración de periféricos y DMA (STM32CubeMX)
+
+Resumen de los parámetros configurados en `AnalizadorEspectro.ioc` (reloj del sistema en 72 MHz, reloj de ADC en 12 MHz y Stack en `0x800`).
+
+**Canales de DMA1 y prioridades NVIC:**
+
+| Canal DMA1 | Periférico | Modo / Ancho | Prioridad DMA / NVIC | Función |
+| :--- | :--- | :--- | :--- | :--- |
+| Canal 1 | ADC1 | Circular, 16 bits | High / 1 | Doble buffer de 512 muestras de audio a 32 kHz. |
+| Canal 2 | TIM1_CH1 | Normal, 16 bits | High / 1 | Trama PWM de 800 kHz hacia la matriz WS2812B. |
+| Canal 4 | USART1_TX | Normal, 8 bits | Low / 4 | Envío no bloqueante de telemetría al HM-10. |
+| Canal 6 | I2C1_TX | Normal, 8 bits | Low / 2 | Envío paginado hacia el display OLED SSD1306. |
+
+**Parámetros clave de periféricos:**
+
+| Periférico | Configuración en `.ioc` | Notas |
+| :--- | :--- | :--- |
+| TIM3 | Prescaler = 8, Period = 249, Trigger = Update | Dispara ADC1 a 32 kHz exactos (72 MHz / 2250). |
+| TIM1 (CH1) | Prescaler = 0, Period = 89, PA8 en Medium Speed | Genera PWM a 800 kHz (72 MHz / 90) para WS2812B. |
+| ADC1 / ADC2 | 12 bits, Sampling Time = 71,5 ciclos | ADC1 disparado por TIM3 (PA0); ADC2 por software (PA1). |
+| I2C1 | Fast Mode (400 kHz), NVIC EV y ER en prioridad 2 | Interrupciones habilitadas para que funcione con DMA. |
+| USART1 | Asíncrono, 9600 baudios, NVIC en prioridad 3 | Comunicación BLE con HM-10 (PA9/PA10). |
+| Reservados | USART2 (PA2/PA3) y SWD (PA13/PA14/PB3) | Libres para Virtual COM y depuración por ST-Link. |
