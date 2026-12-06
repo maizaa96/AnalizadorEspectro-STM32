@@ -16,29 +16,30 @@
 
 En esta sección se describe el propósito general del trabajo y las razones técnicas que motivaron su desarrollo.
 
-El presente trabajo consiste en el diseño e implementación de un analizador de espectro de audio en tiempo real basado en el microcontrolador STM32F103RB. El sistema adquiere una señal de audio analógica por entrada de línea (conector de 3,5 mm), la digitaliza a una frecuencia de muestreo de 16 kHz (cubriendo un ancho de banda útil de 0 Hz a 8 kHz) y calcula su contenido espectral mediante la transformada rápida de Hartley, FHT (*Fast Hartley Transform*), implementada en aritmética de punto fijo. Los resultados se agrupan en ocho bandas de frecuencia y se visualizan de manera simultánea en una matriz de LEDs RGB direccionables de 8×8, en una pantalla local OLED (*Organic Light-Emitting Diode*) y a través de telemetría inalámbrica *Bluetooth Low Energy* (BLE).
+El presente trabajo consiste en el diseño e implementación de un analizador de espectro de audio en tiempo real basado en el microcontrolador STM32F103RB. El sistema adquiere una señal de audio analógica por entrada de línea (conector de 3,5 mm), la digitaliza a una frecuencia de muestreo de 32 kHz (cubriendo un ancho de banda útil de 0 Hz a 8 kHz) y calcula su contenido espectral mediante la transformada rápida de Hartley, FHT, implementada en aritmética de punto fijo. Los resultados se agrupan en ocho bandas de frecuencia y se visualizan de manera simultánea en una matriz de LEDs RGB direccionables de 8×8, en una pantalla local OLED para ver el modo de funcionamiento y a través de telemetría inalámbrica *Bluetooth Low Energy* (BLE).
 
-La motivación del desarrollo radica en demostrar que es posible ejecutar procesamiento digital de señales (DSP, *Digital Signal Processing*) determinístico en un microcontrolador de recursos limitados sin unidad de punto flotante (FPU, *Floating-Point Unit*), reemplazando bancos de filtros analógicos fijos o soluciones cerradas por una arquitectura *bare-metal* reconfigurable, de bajo consumo y bajo costo.
+La motivación del desarrollo radica en demostrar que es posible ejecutar procesamiento digital de señales (DSP, Digital Signal Processing) determinístico en un microcontrolador de recursos limitados sin unidad de punto flotante (FPU, *Floating-Point Unit*), reemplazando bancos de filtros analógicos fijos o soluciones cerradas por una arquitectura *bare-metal* reconfigurable, de bajo consumo y bajo costo.
 
 ---
 
 ## 2. Hardware Obligatorio y Adicional
 
-En esta sección se detallan los componentes electrónicos seleccionados para el prototipo final. De acuerdo con los lineamientos de la cátedra, el montaje definitivo se realiza sobre placa perforada soldada tipo *shield*, prescindiendo por completo de *protoboards* y cables *Dupont*.
+En esta sección se detallan los componentes electrónicos seleccionados para el prototipo final. De acuerdo con los lineamientos de la cátedra, el montaje definitivo se realiza sobre placa perforada soldada tipo shield, prescindiendo por completo de protoboards y cables Dupont.
 
 ### 2.1. Hardware obligatorio
 
-- **Placa de desarrollo:** STMicroelectronics NUCLEO-F103RB, basada en el microcontrolador STM32F103RBT6 (núcleo ARM Cortex-M3 operando a 72 MHz mediante reloj externo en modo *bypass*, 128 KB de memoria Flash y 20 KB de SRAM).
+- **Placa de desarrollo:** STMicroelectronics NUCLEO-F103RB.
 - **Interfaz de entrada del usuario:** un bloque *DIP-Switch* de 4 posiciones para selección de modo de operación y perfil de visualización, un pulsador táctil de confirmación y un potenciómetro lineal de 10 kΩ para el ajuste analógico de ganancia (con capacitor de filtrado de 100 nF).
-- **Indicadores locales:** LED integrado `LD2` para estado normal (*heartbeat*), un *buzzer* activo de 5 V comandado mediante un transistor NPN BC547 para alerta sonora.
+- **Indicadores locales:** LED integrado LD2 para estado normal, un buzzer activo para alerta sonora.
 
 ### 2.2. Hardware adicional
 
-- **Etapa de acondicionamiento de audio:** conector *jack* estéreo hembra de 3,5 mm, red resistiva sumadora de canales (dos resistencias de 10 kΩ al 1 %), capacitor de acople de 4,7 µF, divisor de polarización a 1,65 V (dos resistencias de 4,7 kΩ al 1 %), filtro pasabajos *anti-aliasing* RC de primer orden ($R = 2,2\ \text{k}\Omega$, $C = 10\ \text{nF}$, $f_c \approx 7,2\ \text{kHz}$) y dos diodos *Schottky* de protección (BAT42) hacia 3,3 V y GND.
-- **Visualización espectral:** matriz LED RGB WS2812B de 8×8 alimentada por una fuente externa regulada de 5 V / 2 A (con capacitor electrolítico de desacoplo de 470 µF y resistencia serie de 330 Ω en la línea de datos).
-- **Adaptación de nivel lógico:** circuito integrado SN74AHCT125N para elevar la señal PWM (*Pulse-Width Modulation*) de 800 kHz desde 3,3 V a 5 V con flancos rápidos compatibles con el protocolo WS2812B.
-- **Pantalla local:** módulo OLED monocromático de 0,96 pulgadas (controlador SSD1306, resolución 128×64 píxeles) con interfaz I2C (*Inter-Integrated Circuit*) operando a 3,3 V y 400 kHz.
-- **Comunicación inalámbrica:** módulo *Bluetooth Low Energy* HM-10 con interfaz UART (*Universal Asynchronous Receiver-Transmitter*) a niveles lógicos de 3,3 V.
+* **Módulo de Comunicación Remota:** Módulo Bluetooth Low Energy HM-10 (interfaz UART a 3,3 V) para telemetría de estado y frecuencia pico.
+* **Etapa de Acondicionamiento de Audio:** Conector jack estéreo de 3,5 mm con red sumadora de canales (L+R), acople capacitivo, polarización a 1,65 V, filtro pasabajos anti-aliasing RC de primer orden y diodos *Schottky* de protección hacia 3,3 V y GND.
+* **Visualización Espectral:**
+  * Matriz LED RGB direccionable WS2812B de 8×8 (alimentada por fuente externa regulada de 5 V / 2 A) para representar las 8 bandas de frecuencia.
+  * Circuito integrado SN74AHCT125N como adaptador de nivel lógico unidireccional de 3,3 V a 5 V para la señal de datos.
+* **Pantalla Local:** Módulo OLED monocromático de 0,96" (controlador SSD1306, 128×64 píxeles, interfaz I2C a 3,3 V) para visualizar el modo activo, menús de configuración y avisos de saturación.
 
 ---
 
