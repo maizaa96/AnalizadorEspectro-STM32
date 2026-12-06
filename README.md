@@ -7,10 +7,8 @@
 - MAIZARES BRUNO — Padrón: [112959]
 - SORROZA FAUSTO — Padrón: [112909]
 - CINGOLANI CAMILO — Padrón: [112744]
-
-
-**Plataforma:** STMicroelectronics NUCLEO-F103RB (ARM Cortex-M3)  
-**Fecha de entrega:** 11/12/2026  
+ 
+**Fecha:** 2do Cuatrimestre de 2026 
 
 ---
 
