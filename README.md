@@ -2,12 +2,11 @@
 
 # Analizador de Espectro de Audio en Tiempo Real con FHT
 
-**Materia:** Taller de Sistemas Embebidos (TA134) — 2.º Cuatrimestre 2026  
-**Curso:** [A COMPLETAR: Curso y docente a cargo]  
+**Materia:** Taller de Sistemas Embebidos (TA134) — 2.º Cuatrimestre 2026    
 **Integrantes:**
-- [MAIZARES, BRUNO] — Padrón: [A COMPLETAR]
-- [SORROZA, FAUSTO] — Padrón: [A COMPLETAR]
-- [CINGOLANI, CAMILO] — Padrón: [112.744]
+- MAIZARES BRUNO — Padrón: [112959]
+- SORROZA FAUSTO — Padrón: [112909]
+- CINGOLANI CAMILO — Padrón: [112744]
 
 
 **Plataforma:** STMicroelectronics NUCLEO-F103RB (ARM Cortex-M3)  
