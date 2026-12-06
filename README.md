@@ -1,6 +1,4 @@
-![Logo FIUBA](img/logo_fiuba.png)
-
-*Figura 1: Escudo de la Facultad de Ingeniería de la Universidad de Buenos Aires (FIUBA).*
+<img width="762" height="292" alt="image" src="https://github.com/user-attachments/assets/f4169b6a-832d-42a4-a46d-fa6cc8cc8f36" />
 
 # Analizador de Espectro de Audio en Tiempo Real con FHT
 
@@ -142,7 +140,7 @@ stateDiagram-v2
     MODO_FALLA --> MODO_SET_UP : EV_SYS_SETUP_ON [dip_sw0 == true]
 ```
 
-*Figura 2: Diagrama de estados (Statechart) de la máquina de estados principal (`task_system`).*
+*Figura 1: Diagrama de estados (Statechart) de la máquina de estados principal (`task_system`).*
 
 ---
 
@@ -202,13 +200,13 @@ En la figura 3 se muestra el esquema eléctrico completo del sistema, incluyendo
 
 ![Esquema Eléctrico](img/esquema_electrico.png)
 
-*Figura 3: [A COMPLETAR: insertar imagen del esquema eléctrico completo].*
+*Figura 2: [A COMPLETAR: insertar imagen del esquema eléctrico completo].*
 
-En la figura 4 se presentan las vistas superior e inferior del prototipo físico soldado en placa perforada.
+En la figura 3 se presentan las vistas superior e inferior del prototipo físico soldado en placa perforada.
 
 ![Prototipo Soldado](img/prototipo_soldado.png)
 
-*Figura 4: [A COMPLETAR: insertar fotografías del prototipo final soldado sin protoboard ni cables Dupont].*
+*Figura 3: [A COMPLETAR: insertar fotografías del prototipo final soldado sin protoboard ni cables Dupont].*
 
 ---
 
@@ -216,11 +214,11 @@ En la figura 4 se presentan las vistas superior e inferior del prototipo físico
 
 En esta sección se informa la ocupación de memoria del *firmware* compilado en STM32CubeIDE, discriminada por secciones de código y datos.
 
-En la figura 5 se observa la salida de consola de compilación y el análisis de uso de memoria Flash y SRAM obtenido mediante *Build Analyzer*.
+En la figura 4 se observa la salida de consola de compilación y el análisis de uso de memoria Flash y SRAM obtenido mediante *Build Analyzer*.
 
 ![Build Analyzer](img/build_analyzer.png)
 
-*Figura 5: [A COMPLETAR: insertar captura de pantalla de Console y Build Analyzer en STM32CubeIDE].*
+*Figura 4: [A COMPLETAR: insertar captura de pantalla de Console y Build Analyzer en STM32CubeIDE].*
 
 Los valores de ocupación resultantes se resumen a continuación:
 
@@ -285,7 +283,7 @@ En la figura 6 se adjuntan las evidencias fotográficas de las mediciones realiz
 
 ![Medición de Consumo](img/medicion_consumo.png)
 
-*Figura 6: [A COMPLETAR: insertar fotografías del amperímetro / osciloscopio durante el ensayo de consumo].*
+*Figura 5: [A COMPLETAR: insertar fotografías del amperímetro / osciloscopio durante el ensayo de consumo].*
 
 ---
 
