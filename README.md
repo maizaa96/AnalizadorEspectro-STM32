@@ -16,7 +16,7 @@
 
 En esta sección se describe el propósito general del trabajo y las razones técnicas que motivaron su desarrollo.
 
-El presente trabajo consiste en el diseño e implementación de un analizador de espectro de audio en tiempo real basado en el microcontrolador STM32F103RB. El sistema adquiere una señal de audio analógica por entrada de línea (conector de 3,5 mm), la digitaliza a una frecuencia de muestreo de 32 kHz (cubriendo un ancho de banda útil de 0 Hz a 8 kHz) y calcula su contenido espectral mediante la transformada rápida de Hartley, FHT, implementada en aritmética de punto fijo. Los resultados se agrupan en ocho bandas de frecuencia y se visualizan de manera simultánea en una matriz de LEDs RGB direccionables de 8×8, en una pantalla local OLED para ver el modo de funcionamiento y a través de telemetría inalámbrica *Bluetooth Low Energy* (BLE).
+El presente trabajo consiste en el diseño e implementación de un analizador de espectro de audio en tiempo real basado en el microcontrolador STM32F103RB. El sistema adquiere una señal de audio analógica por entrada de línea (conector de 3,5 mm), la digitaliza a una frecuencia de muestreo de 32 kHz (cubriendo un ancho de banda útil de 0 Hz a 8 kHz) y calcula su contenido espectral mediante la transformada rápida de Hartley, FHT, implementada en aritmética de punto fijo. Los resultados se agrupan en ocho bandas de frecuencia y se visualizan de manera simultánea en una matriz de LEDs RGB direccionables de 8×8, en un display local LCD I2C (16×2) para ver el modo de funcionamiento y a través de telemetría inalámbrica *Bluetooth Low Energy* (BLE).
 
 La motivación del desarrollo radica en demostrar que es posible ejecutar procesamiento digital de señales (DSP, Digital Signal Processing) determinístico en un microcontrolador de recursos limitados sin unidad de punto flotante (FPU, *Floating-Point Unit*), reemplazando bancos de filtros analógicos fijos o soluciones cerradas por una arquitectura *bare-metal* reconfigurable, de bajo consumo y bajo costo.
 
@@ -39,7 +39,7 @@ En esta sección se detallan los componentes electrónicos seleccionados para el
 * **Visualización Espectral:**
   * Matriz LED RGB direccionable WS2812B de 8×8 (alimentada por fuente externa regulada de 5 V / 2 A) para representar las 8 bandas de frecuencia.
   * Circuito integrado SN74AHCT125N como adaptador de nivel lógico unidireccional de 3,3 V a 5 V para la señal de datos.
-* **Pantalla Local:** Módulo OLED monocromático para visualizar el modo activo, menús de configuración y avisos de saturación.
+* **Pantalla Local:** Display LCD alfanumérico de 16×2 caracteres con módulo adaptador I2C (PCF8574) para visualizar el modo activo, menús de configuración y avisos de saturación.
 
 ---
 
@@ -57,7 +57,7 @@ El firmware del sistema se desarrolló bajo el paradigma **Bare Metal Event-Trig
 -   **ADC con Timer y DMA:** Muestreo continuo de la señal de audio a 32 kHz disparado por `TIM3`, utilizando `DMA1` en modo circular con doble buffer para transferir bloques de 256 muestras sin intervención de la CPU.
 -   **Procesamiento Digital de Señales (FHT):** Cálculo del espectro mediante una Transformada Rápida de Hartley de 256 puntos en punto fijo (`int16_t`) y estimación de magnitudes con el algoritmo Alpha Max Beta Min, ejecutado de forma escalonada para no superar 1 ms por ciclo.
 -   **PWM con DMA (TIM1):** Generación no bloqueante de la señal de control para la matriz de LEDs RGB WS2812B mediante el temporizador `TIM1` asistido por DMA.
--   **I2C con DMA:** Comunicación bidireccional no bloqueante con la pantalla OLED SSD1306 para la actualización paginada de los menús y el estado del sistema.
+-   **I2C con DMA:** Comunicación no bloqueante con el display LCD 16×2 (mediante el expansor I2C PCF8574 en modo de 4 bits) para la actualización de los menús y el estado del sistema.
 -   **USART1 con DMA:** Protocolo serie asíncrono utilizado para transmitir telemetría (estado operativo y frecuencia pico) hacia el módulo Bluetooth HM-10.
 -   **Memoria Flash Interna:** Almacenamiento no volátil de la configuración del usuario (ganancia, brillo y perfil de visualización) al confirmar cambios en el modo `SET_UP`.
 ---  
@@ -66,9 +66,9 @@ El firmware del sistema se desarrolló bajo el paradigma **Bare Metal Event-Trig
 
 En esta sección se detalla la lógica de operación del analizador de espectro. El comportamiento global se divide en tres estados principales coordinados por `task_system`:
 
-1. **Modo `NORMAL`:** el sistema adquiere la señal de audio de forma continua, ejecuta la FHT, aplica el escalado logarítmico en ocho bandas y actualiza la matriz WS2812B, el display OLED (mostrando el modo activo y la frecuencia pico) y la telemetría por BLE. Si se detecta saturación sostenida (clipping) en la entrada del ADC o una condición de error interno, transiciona al modo `FALLA`.
-2. **Modo `SET_UP`:** al accionar el *DIP-Switch* `DIP_SW0`, el equipo pausa la representación espectral normal y habilita un menú de configuración en la pantalla OLED. El usuario ajusta la ganancia mediante el potenciómetro (`ADC2`) y el perfil de visualización mediante los DIP-Switches auxiliares. Al presionar el botón de confirmación (`BTN_OK`), los parámetros se guardan en memoria Flash interna y el sistema retorna a `NORMAL` al desactivar `DIP_SW0`.
-3. **Modo `FALLA`:** ante una condición de saturación (clipping) en la entrada del ADC, el sistema detiene la visualización normal del espectro, activa el buzzer de alerta y muestra un aviso de saturación en la pantalla OLED (reportando también el estado vía BLE). El retorno automático al modo NORMAL se produce cuando la señal vuelve dentro del rango admisible del ADC, o bien transiciona al modo SET_UP si el usuario acciona DIP_SW0.
+1. **Modo `NORMAL`:** el sistema adquiere la señal de audio de forma continua, ejecuta la FHT, aplica el escalado logarítmico en ocho bandas y actualiza la matriz WS2812B, el display LCD (mostrando el modo activo y la frecuencia pico) y la telemetría por BLE. Si se detecta saturación sostenida (clipping) en la entrada del ADC o una condición de error interno, transiciona al modo `FALLA`.
+2. **Modo `SET_UP`:** al accionar el *DIP-Switch* `DIP_SW0`, el equipo pausa la representación espectral normal y habilita un menú de configuración en la pantalla LCD. El usuario ajusta la ganancia mediante el potenciómetro (`ADC2`) y el perfil de visualización mediante los DIP-Switches auxiliares. Al presionar el botón de confirmación (`BTN_OK`), los parámetros se guardan en memoria Flash interna y el sistema retorna a `NORMAL` al desactivar `DIP_SW0`.
+3. **Modo `FALLA`:** ante una condición de saturación (clipping) en la entrada del ADC, el sistema detiene la visualización normal del espectro, activa el buzzer de alerta y muestra un aviso de saturación en el display LCD (reportando también el estado vía BLE). El retorno automático al modo NORMAL se produce cuando la señal vuelve dentro del rango admisible del ADC, o bien transiciona al modo SET_UP si el usuario acciona DIP_SW0.
 
 En la figura 1 se presenta el diagrama de estados (*Statechart*) correspondiente a la tarea principal del sistema.
 
@@ -91,7 +91,7 @@ stateDiagram-v2
 
         ACTUALIZAR_SALIDAS : ACTUALIZAR_SALIDAS
         ACTUALIZAR_SALIDAS : entry / put_actuator_matrix(ESPECTRO)
-        ACTUALIZAR_SALIDAS : entry / put_actuator_oled(MODO_NORMAL)
+        ACTUALIZAR_SALIDAS : entry / put_actuator_lcd(MODO_NORMAL)
         ACTUALIZAR_SALIDAS : entry / put_actuator_bt(TELEMETRIA_ON)
 
         ADQUISICION_ACTIVA --> PROCESAR_FHT : EV_DSP_BUF_READY
@@ -104,14 +104,14 @@ stateDiagram-v2
         EDITAR_PARAMETROS : EDITAR_PARAMETROS
         EDITAR_PARAMETROS : entry / put_actuator_status_led(RUN, false)
         EDITAR_PARAMETROS : entry / put_actuator_matrix(OFF)
-        EDITAR_PARAMETROS : entry / put_actuator_oled(MODO_SETUP)
+        EDITAR_PARAMETROS : entry / put_actuator_lcd(MODO_SETUP)
         EDITAR_PARAMETROS : do / Leer ADC2 (ganancia) y DIP_SW1..3
 
         GUARDAR_FLASH : GUARDAR_FLASH
         GUARDAR_FLASH : entry / pausar_tim3_adc()
         GUARDAR_FLASH : do / escribir_config_flash()
         GUARDAR_FLASH : exit / reanudar_tim3_adc()
-        GUARDAR_FLASH : exit / put_actuator_oled(GUARDADO_OK)
+        GUARDAR_FLASH : exit / put_actuator_lcd(GUARDADO_OK)
 
         EDITAR_PARAMETROS --> GUARDAR_FLASH : EV_SYS_BTN_OK
         GUARDAR_FLASH --> EDITAR_PARAMETROS : EV_FLASH_OK
@@ -123,7 +123,7 @@ stateDiagram-v2
         ALERTA_SATURACION : entry / put_actuator_status_led(RUN, false)
         ALERTA_SATURACION : entry / put_actuator_buzzer(true)
         ALERTA_SATURACION : entry / put_actuator_matrix(OFF)
-        ALERTA_SATURACION : entry / put_actuator_oled(MODO_FALLA)
+        ALERTA_SATURACION : entry / put_actuator_lcd(MODO_FALLA)
         ALERTA_SATURACION : entry / put_actuator_bt(ALERTA_FALLA)
         ALERTA_SATURACION : do / Monitorear nivel de entrada ADC1
         ALERTA_SATURACION : exit / put_actuator_buzzer(false)
@@ -193,7 +193,7 @@ Como referencia preliminar de viabilidad, en pruebas aisladas previas el núcleo
 | `task_dsp` | Procesar (Señal) | 16 *(escalonado en ticks de 1 ms)* | [A COMPLETAR] | FHT de 256 puntos, *Alpha Max Beta Min* y 8 bandas. |
 | `task_system` | Procesar (Control) | 1 | [A COMPLETAR] | FSM principal, lógica de menú y gestión de Flash. |
 | `task_matrix` | Actuar (WS2812B) | 16 | [A COMPLETAR] | Armado de *buffer* PWM y disparo de `TIM1_CH1` DMA. |
-| `task_oled` | Actuar (SSD1306) | 1 *(paginado)* | [A COMPLETAR] | Envío de 1 página por *tick* mediante `I2C1` DMA. |
+| `task_lcd` | Actuar (LCD I2C) | 1 *(refresco cada 50 ms)* | [A COMPLETAR] | Armado de trama de caracteres y disparo no bloqueante de `I2C1` DMA (PCF8574). |
 | `task_bt` | Actuar (HM-10) | 200 | [A COMPLETAR] | Formateo ASCII y disparo de `USART1` DMA. |
 | `task_actuator` | Actuar (Alertas) | 1 | [A COMPLETAR] | Control no bloqueante de LEDs y *buzzer*. |
 | **Total *Super-Loop*** | **Ciclo completo** | **1** | **[A COMPLETAR]** | **Debe resultar estrictamente menor a 1000 µs.** |
