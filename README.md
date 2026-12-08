@@ -84,7 +84,7 @@ stateDiagram-v2
         ADQUISICION_ACTIVA : ADQUISICION_ACTIVA
         ADQUISICION_ACTIVA : entry / put_actuator_status_led(RUN, true)
         ADQUISICION_ACTIVA : entry / put_actuator_buzzer(false)
-        ADQUISICION_ACTIVA : do / Esperar buffer DMA (256 muestras)
+        ADQUISICION_ACTIVA : do / Muestreo continuo por DMA (mientras se llena el buffer, CPU en __WFI__)
 
         PROCESAR_FHT : PROCESAR_FHT
         PROCESAR_FHT : do / Ejecutar FHT 256 pts + Alpha Max Beta Min
