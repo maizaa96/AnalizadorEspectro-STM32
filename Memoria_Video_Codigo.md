@@ -178,23 +178,19 @@ Los valores de ocupación resultantes se resumen a continuación:
 
 ## 8. Medición de Tiempos (*WCET*)
 
-En esta sección se presentan los tiempos de ejecución en el peor caso (*WCET*) medidos para cada tarea del *Super-Loop* mediante el contador de ciclos *DWT* (`cycle_counter_get_time_us()`), con el reloj del sistema operando a 72 MHz y *semihosting* deshabilitado.
+Se han analizado las tareas y rutinas principales en el peor de los casos (Worst-Case Execution Time) para garantizar el cumplimiento de los requerimientos de tiempo real de la arquitectura (cada vuelta del super-loop debe demorar menos de 1 ms).
 
-Como referencia preliminar de viabilidad, en pruebas aisladas previas el núcleo de cálculo de la FHT de 256 puntos más la aproximación *Alpha Max Beta Min* arrojó un tiempo de ejecución de 335,38 µs a 72 MHz. En la tabla 3 se consolidan los resultados finales medidos sobre el sistema integrado.
+| Tarea / Función | Tiempo de ejecución (WCET) |
+| :--- | :--- |
+| `task_sensor_update()` | [A COMPLETAR: Tiempo en µs] |
+| `task_dsp_update()` | [A COMPLETAR: Tiempo en µs] |
+| `task_system_update()` | [A COMPLETAR: Tiempo en µs] |
+| `task_matrix_update()` | [A COMPLETAR: Tiempo en µs] |
+| `task_lcd_update()` | [A COMPLETAR: Tiempo en µs] |
+| `task_bt_update()` | [A COMPLETAR: Tiempo en µs] |
+| `task_actuator_update()` | [A COMPLETAR: Tiempo en µs] |
 
-*Tabla 3: Tiempos de ejecución en el peor caso (WCET) y períodos de las tareas del sistema.*
-
-| Tarea | Rol en arquitectura | Período $T_i$ (ms) | *WCET* medido $C_i$ (µs) | Observaciones |
-| :--- | :--- | :---: | :---: | :--- |
-| `task_sensor` | Escrutar | 1 | [A COMPLETAR] | Lectura con antirrebote de botón, *DIP-Switches* y `ADC2`. |
-| `task_dsp` | Procesar (Señal) | 16 *(escalonado en ticks de 1 ms)* | [A COMPLETAR] | FHT de 256 puntos, *Alpha Max Beta Min* y 8 bandas. |
-| `task_system` | Procesar (Control) | 1 | [A COMPLETAR] | FSM principal, lógica de menú y gestión de Flash. |
-| `task_matrix` | Actuar (WS2812B) | 16 | [A COMPLETAR] | Armado de *buffer* PWM y disparo de `TIM1_CH1` DMA. |
-| `task_lcd` | Actuar (LCD I2C) | 1 *(refresco cada 50 ms)* | [A COMPLETAR] | Armado de trama de caracteres y disparo no bloqueante de `I2C1` DMA (PCF8574). |
-| `task_bt` | Actuar (HM-10) | 200 | [A COMPLETAR] | Formateo ASCII y disparo de `USART1` DMA. |
-| `task_actuator` | Actuar (Alertas) | 1 | [A COMPLETAR] | Control no bloqueante de LEDs y *buzzer*. |
-| **Total *Super-Loop*** | **Ciclo completo** | **1** | **[A COMPLETAR]** | **Debe resultar estrictamente menor a 1000 µs.** |
-
+(Nombres generales a definir exactamente lo necesario cuando se defina el app.c en mayor profundidad)
 ---
 
 ## 9. Factor de Uso ($U$)
