@@ -1,0 +1,5 @@
+../app/src/task_matrix.c:11:6:task_matrix_init	16	static
+../app/src/task_matrix.c:20:6:task_matrix_update	16	static
+../app/src/task_matrix.c:33:6:isr_matrix_dma_done	4	static
+../app/src/task_matrix.c:38:6:put_actuator_matrix	16	static
+../app/src/task_matrix.c:44:6:put_matrix_niveles	16	static

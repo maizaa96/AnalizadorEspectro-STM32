@@ -1,3 +1,16 @@
+#ifndef APP_TYPES_H_
+#define APP_TYPES_H_
+
+#include <stdint.h>
+
+#ifndef N_BINS_UTILES
+#define N_BINS_UTILES   64
+#endif
+
+#ifndef N_BANDAS
+#define N_BANDAS        8
+#endif
+
 typedef enum { MODO_NORMAL, MODO_SETUP, MODO_FALLA } modo_t;
 
 typedef struct {                    /* lo setean las ISR, lo consumen las tareas */
@@ -19,3 +32,5 @@ typedef struct {                      /* se guarda en flash, tamaño par */
 } config_t;
 
 typedef struct { uint8_t cnt, estable, flanco; } debounce_t;  /* uno por entrada */
+
+#endif

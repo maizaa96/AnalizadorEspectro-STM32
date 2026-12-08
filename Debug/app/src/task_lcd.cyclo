@@ -1,0 +1,6 @@
+../app/src/task_lcd.c:12:6:task_lcd_init	1
+../app/src/task_lcd.c:20:6:task_lcd_update	3
+../app/src/task_lcd.c:35:6:isr_lcd_i2c_done	1
+../app/src/task_lcd.c:40:6:put_actuator_lcd	1
+../app/src/task_lcd.c:46:6:put_lcd_f_pico	1
+../app/src/task_lcd.c:52:6:put_lcd_parametros	1

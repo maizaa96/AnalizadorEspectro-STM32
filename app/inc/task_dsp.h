@@ -24,7 +24,7 @@ extern "C" {
  * Lee la ganancia y el brillo con get_sys_ganancia() / get_sys_brillo(). */
 extern void task_dsp_init(void *parameters);
 extern void task_dsp_update(void *parameters);
-
+extern uint16_t adc_dma_buffer[];
 /********************** End of CPP guard *************************************/
 #ifdef __cplusplus
 }

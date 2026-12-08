@@ -1,0 +1,2 @@
+../app/src/task_actuator.c:4:6:task_actuator_init	1
+../app/src/task_actuator.c:10:6:task_actuator_update	1

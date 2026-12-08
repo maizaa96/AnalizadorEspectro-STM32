@@ -1,0 +1,5 @@
+../app/src/task_bt.c:12:6:task_bt_init	16	static
+../app/src/task_bt.c:20:6:task_bt_update	16	static
+../app/src/task_bt.c:34:6:isr_bt_uart_done	4	static
+../app/src/task_bt.c:39:6:put_actuator_bt	16	static
+../app/src/task_bt.c:45:6:put_bt_datos	16	static
