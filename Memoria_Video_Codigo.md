@@ -102,7 +102,7 @@ stateDiagram-v2
         EDITAR_PARAMETROS : entry / put_actuator_status_led(RUN, false)
         EDITAR_PARAMETROS : entry / put_actuator_matrix(OFF)
         EDITAR_PARAMETROS : entry / put_actuator_lcd(MODO_SETUP)
-        EDITAR_PARAMETROS : do / Leer ADC2 (ganancia) y DIP_SW1..3
+        EDITAR_PARAMETROS : do / Leer ADC2 (ganancia) y DIP_SW1..2
 
         GUARDAR_FLASH : GUARDAR_FLASH
         GUARDAR_FLASH : entry / pausar_tim3_adc()
