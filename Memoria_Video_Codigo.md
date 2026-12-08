@@ -59,7 +59,7 @@ El firmware del sistema se desarrolló bajo el paradigma **Bare Metal Event-Trig
 -   **PWM con DMA (TIM1):** Generación no bloqueante de la señal de control para la matriz de LEDs RGB WS2812B mediante el temporizador `TIM1` asistido por DMA.
 -   **I2C con DMA:** Comunicación no bloqueante con el display LCD 16×2 (mediante el expansor I2C PCF8574 en modo de 4 bits) para la actualización de los menús y el estado del sistema.
 -   **USART1 con DMA:** Protocolo serie asíncrono utilizado para transmitir telemetría (estado operativo y frecuencia pico) hacia el módulo Bluetooth HM-10.
--   **Memoria Flash Interna:** Almacenamiento no volátil de la configuración del usuario (ganancia, brillo y perfil de visualización) al confirmar cambios en el modo `SET_UP`.
+-   **Memoria Flash Interna:** Almacenamiento no volátil de la configuración del usuario (ganancia y perfil de visualización) al confirmar cambios en el modo `SET_UP`.
 ---  
 
 ## 4. Descripción del Comportamiento y *Statechart*
