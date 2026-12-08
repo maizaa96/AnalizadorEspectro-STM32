@@ -23,18 +23,18 @@ Como PA8 saca 3,3 V y la matriz alimentada a 5 V pide al menos 3,5 V para detect
 | Alimentación SN74AHCT125N | - | Protoboard | Pines 14 y 7 | Pin 14 (VCC) a +5V_EXT con un capacitor de 100 nF a GND. Pin 7 a GND. Conectar a GND las entradas sin usar (pines 4, 5, 9, 10, 12 y 13) para que no queden flotando. |
 | Alimentación matriz 8x8 | - | Fuente externa | 5V y GND | Directo a la fuente externa de 5 V (2 a 3 A), con un capacitor electrolítico de 470 µF a 1000 µF (16 V) en paralelo cerca de la matriz. |
 
-## 3. Display OLED 0,96" (SSD1306 I2C)
+## 3. Display LCD 16x2 con adaptador I2C (PCF8574)
 
-Usa I2C1 a 400 kHz y trabaja directo a 3,3 V.
+Usa I2C1 en Standard Mode (100 kHz) y se alimenta con 5 V. Los pines PB8 y PB9 del STM32F103RB son tolerantes a 5 V (FT), por lo que se conectan directo al módulo.
 
-| Pin OLED | Pin MCU | Conector | Pin / Etiqueta | Conexión |
+| Pin LCD I2C | Pin MCU | Conector | Pin / Etiqueta | Conexión |
 | :--- | :--- | :--- | :--- | :--- |
-| SCL | PB8 | CN5 | Pin 10 (D15) | Reloj I2C1. |
+| SCL | PB8 | CN5 | Pin 10 (D15) | Reloj I2C1 (100 kHz). |
 | SDA | PB9 | CN5 | Pin 9 (D14) | Datos I2C1. |
-| VCC | - | CN6 | Pin 4 (3V3) | Alimentación de 3,3 V. |
+| VCC | - | CN6 | Pin 5 (5V) | Alimentación de 5 V (requerida para contraste y backlight). |
 | GND | - | CN6 / CN5 | GND | Tierra común. |
 
-Los pines I2C del STM32F1 trabajan en open-drain sin pull-up interno. Casi todos los módulos SSD1306 ya traen pull-ups incorporados; si el módulo no los tiene, agregar dos resistencias de 4,7 kΩ desde SCL y SDA a 3,3 V.
+El módulo adaptador PCF8574 ya incluye resistencias pull-up internas en SCL y SDA (dirección I2C habitual: 0x27 o 0x3F).
 
 ## 4. Bluetooth BLE (HM-10)
 
@@ -53,10 +53,10 @@ Todas usan pull-up interno del micro (activas en bajo / RESET). Una pata va al p
 
 | Etiqueta | Pin MCU | Conector | Pin / Etiqueta | Función |
 | :--- | :--- | :--- | :--- | :--- |
-| BTN_OK | PB4 | CN9 | Pin 6 (D5) | Pulsador de confirmación (SET_UP / salida de FALLA). |
+| BTN_OK | PB4 | CN9 | Pin 6 (D5) | Pulsador de confirmación en SET_UP (guardado en Flash). |
 | DIP_SW0 | PB5 | CN9 | Pin 5 (D4) | Llave 0: selector de modo (NORMAL / SET_UP). |
-| DIP_SW1 | PB10 | CN9 | Pin 7 (D6) | Llave 1: perfil de visualización / ecualización (bit 0). |
-| DIP_SW2 | PC7 | CN5 | Pin 2 (D9) | Llave 2: perfil de visualización / ecualización (bit 1). |
+| DIP_SW1 | PB10 | CN9 | Pin 7 (D6) | Llave 1: perfil de visualización (bit 0). |
+| DIP_SW2 | PC7 | CN5 | Pin 2 (D9) | Llave 2: perfil de visualización (bit 1). |
 | DIP_SW3 | PB6 | CN5 | Pin 3 (D10) | Llave 3: telemetría / reserva. |
 
 ## 6. Salidas digitales (Alertas e indicadores)
@@ -73,8 +73,8 @@ Todas son activas en alto (SET).
 
 | Línea | Origen | Pines | Qué alimenta |
 | :--- | :--- | :--- | :--- |
-| +3,3 V | CN6 | Pin 4 (3V3) | Etapa analógica (divisor de 1,65 V y diodos), potenciómetro de 10 kΩ y display OLED. |
-| +5 V (Nucleo) | CN6 | Pin 5 (5V) | Buzzer de 5 V (por BC547) y HM-10 (si trae regulador). |
+| +3,3 V | CN6 | Pin 4 (3V3) | Etapa analógica (divisor de 1,65 V y diodos) y potenciómetro de 10 kΩ. |
+| +5 V (Nucleo) | CN6 | Pin 5 (5V) | Display LCD 16x2 I2C, buzzer de 5 V (por BC547) y HM-10 (si trae regulador). |
 | +5V_EXT | Fuente externa (5 V / 2-3 A) | Borne positivo (+) | Solo la matriz WS2812B 8x8 y el pin 14 (VCC) del SN74AHCT125N. |
 | GND (Común) | CN6 / CN5 + Fuente externa | CN6: pines 6 y 7 / CN5: pin 7 | Unir todas las tierras en un mismo nodo: Nucleo, riel negativo de la protoboard y negativo (-) de la fuente externa. |
 
@@ -91,7 +91,7 @@ Resumen de los parámetros configurados en `AnalizadorEspectro.ioc` (reloj del s
 | Canal 1 | ADC1 | Circular, 16 bits | High / 1 | Doble buffer de 512 muestras de audio a 32 kHz. |
 | Canal 2 | TIM1_CH1 | Normal, 16 bits | High / 1 | Trama PWM de 800 kHz hacia la matriz WS2812B. |
 | Canal 4 | USART1_TX | Normal, 8 bits | Low / 4 | Envío no bloqueante de telemetría al HM-10. |
-| Canal 6 | I2C1_TX | Normal, 8 bits | Low / 2 | Envío paginado hacia el display OLED SSD1306. |
+| Canal 6 | I2C1_TX | Normal, 8 bits | Low / 2 | Envío no bloqueante hacia el display LCD 16x2 I2C (PCF8574). |
 
 **Parámetros clave de periféricos:**
 
@@ -100,6 +100,6 @@ Resumen de los parámetros configurados en `AnalizadorEspectro.ioc` (reloj del s
 | TIM3 | Prescaler = 8, Period = 249, Trigger = Update | Dispara ADC1 a 32 kHz exactos (72 MHz / 2250). |
 | TIM1 (CH1) | Prescaler = 0, Period = 89, PA8 en Medium Speed | Genera PWM a 800 kHz (72 MHz / 90) para WS2812B. |
 | ADC1 / ADC2 | 12 bits, Sampling Time = 71,5 ciclos | ADC1 disparado por TIM3 (PA0); ADC2 por software (PA1). |
-| I2C1 | Fast Mode (400 kHz), NVIC EV y ER en prioridad 2 | Interrupciones habilitadas para que funcione con DMA. |
+| I2C1 | Standard Mode (100 kHz), NVIC EV y ER en prioridad 2 | Límite máximo del PCF8574; interrupciones habilitadas para DMA. |
 | USART1 | Asíncrono, 9600 baudios, NVIC en prioridad 3 | Comunicación BLE con HM-10 (PA9/PA10). |
 | Reservados | USART2 (PA2/PA3) y SWD (PA13/PA14/PB3) | Libres para Virtual COM y depuración por ST-Link. |
