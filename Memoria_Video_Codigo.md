@@ -30,7 +30,7 @@ En esta sección se detallan los componentes electrónicos seleccionados para el
 
 - **Placa de desarrollo:** STMicroelectronics NUCLEO-F103RB.
 - **Interfaz de entrada del usuario:** un bloque *DIP-Switch* de 4 posiciones para selección de modo de operación y perfil de visualización, un pulsador táctil de confirmación y un potenciómetro lineal de 10 kΩ para el ajuste analógico de ganancia (con capacitor de filtrado de 100 nF).
-- **Indicadores locales:** LED integrado LD2 para estado normal, un buzzer activo para alerta sonora.
+- **Indicadores locales:** LED integrado LD2 para estado normal, un LED rojo de 5 mm para indicar falla y un buzzer activo para alerta sonora.
 
 ### 2.2. Hardware adicional
 
