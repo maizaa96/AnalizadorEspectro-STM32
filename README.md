@@ -74,10 +74,7 @@ En la figura 1 se presenta el diagrama de estados (*Statechart*) correspondiente
 
 ```mermaid
 stateDiagram-v2
-    state check_init <<choice>>
-    [*] --> check_init : Power ON / app_init(), cargar_flash()
-    check_init --> MODO_NORMAL : [dip_sw0 == false]
-    check_init --> MODO_SET_UP : [dip_sw0 == true]
+    [*] --> MODO_NORMAL : Power ON / app_init(), cargar_flash()
 
     state MODO_NORMAL {
         [*] --> ADQUISICION_ACTIVA
@@ -91,7 +88,7 @@ stateDiagram-v2
 
         ACTUALIZAR_SALIDAS : ACTUALIZAR_SALIDAS
         ACTUALIZAR_SALIDAS : entry / put_actuator_matrix(ESPECTRO)
-        ACTUALIZAR_SALIDAS : entry / put_actuator_lcd(MODO_NORMAL)
+        ACTUALIZAR_SALIDAS : entry / put_actuator_oled(MODO_NORMAL)
         ACTUALIZAR_SALIDAS : entry / put_actuator_bt(TELEMETRIA_ON)
 
         ADQUISICION_ACTIVA --> PROCESAR_FHT : EV_DSP_BUF_READY
@@ -104,16 +101,16 @@ stateDiagram-v2
         EDITAR_PARAMETROS : EDITAR_PARAMETROS
         EDITAR_PARAMETROS : entry / put_actuator_status_led(RUN, false)
         EDITAR_PARAMETROS : entry / put_actuator_matrix(OFF)
-        EDITAR_PARAMETROS : entry / put_actuator_lcd(MODO_SETUP)
+        EDITAR_PARAMETROS : entry / put_actuator_oled(MODO_SETUP)
         EDITAR_PARAMETROS : do / Leer ADC2 (ganancia) y DIP_SW1..3
 
         GUARDAR_FLASH : GUARDAR_FLASH
         GUARDAR_FLASH : entry / pausar_tim3_adc()
         GUARDAR_FLASH : do / escribir_config_flash()
         GUARDAR_FLASH : exit / reanudar_tim3_adc()
-        GUARDAR_FLASH : exit / put_actuator_lcd(GUARDADO_OK)
+        GUARDAR_FLASH : exit / put_actuator_oled(GUARDADO_OK)
 
-        EDITAR_PARAMETROS --> GUARDAR_FLASH : EV_SYS_BTN_OK
+        EDITAR_PARAMETROS --> GUARDAR_FLASH : EV_SYS_BTN_OK_DOWN
         GUARDAR_FLASH --> EDITAR_PARAMETROS : EV_FLASH_OK
     }
 
@@ -123,18 +120,18 @@ stateDiagram-v2
         ALERTA_SATURACION : entry / put_actuator_status_led(RUN, false)
         ALERTA_SATURACION : entry / put_actuator_buzzer(true)
         ALERTA_SATURACION : entry / put_actuator_matrix(OFF)
-        ALERTA_SATURACION : entry / put_actuator_lcd(MODO_FALLA)
+        ALERTA_SATURACION : entry / put_actuator_oled(MODO_FALLA)
         ALERTA_SATURACION : entry / put_actuator_bt(ALERTA_FALLA)
         ALERTA_SATURACION : do / Monitorear nivel de entrada ADC1
         ALERTA_SATURACION : exit / put_actuator_buzzer(false)
     }
 
-    MODO_NORMAL --> MODO_SET_UP : EV_SYS_SETUP_ON [dip_sw0 == true]
-    MODO_SET_UP --> MODO_NORMAL : EV_SYS_SETUP_OFF [dip_sw0 == false] / aplicar_nueva_config()
+    MODO_NORMAL --> MODO_SET_UP : EV_SYS_BTN_DP_0_DOWN
+    MODO_SET_UP --> MODO_NORMAL : EV_SYS_BTN_DP_0_UP / aplicar_nueva_config()
 
-    MODO_NORMAL --> MODO_FALLA : [flag_clipping == true]
-    MODO_FALLA --> MODO_NORMAL : [flag_clipping == false]
-    MODO_FALLA --> MODO_SET_UP : EV_SYS_SETUP_ON [dip_sw0 == true]
+    MODO_NORMAL --> MODO_FALLA : EV_SYS_CLIPPING_CRITICO
+    MODO_FALLA --> MODO_NORMAL : EV_SYS_SENAL_EN_RANGO
+    MODO_FALLA --> MODO_SET_UP : EV_SYS_BTN_DP_0_DOWN
 ```
 
 *Figura 1: Diagrama de estados (Statechart) de la máquina de estados principal (`task_system`).*
