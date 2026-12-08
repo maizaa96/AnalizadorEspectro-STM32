@@ -88,7 +88,7 @@ stateDiagram-v2
 
         ACTUALIZAR_SALIDAS : ACTUALIZAR_SALIDAS
         ACTUALIZAR_SALIDAS : entry / put_actuator_matrix(ESPECTRO)
-        ACTUALIZAR_SALIDAS : entry / put_actuator_oled(MODO_NORMAL)
+        ACTUALIZAR_SALIDAS : entry / put_actuator_lcd(MODO_NORMAL)
         ACTUALIZAR_SALIDAS : entry / put_actuator_bt(TELEMETRIA_ON)
 
         ADQUISICION_ACTIVA --> PROCESAR_FHT : EV_DSP_BUF_READY
@@ -101,7 +101,7 @@ stateDiagram-v2
         EDITAR_PARAMETROS : EDITAR_PARAMETROS
         EDITAR_PARAMETROS : entry / put_actuator_status_led(RUN, false)
         EDITAR_PARAMETROS : entry / put_actuator_matrix(OFF)
-        EDITAR_PARAMETROS : entry / put_actuator_oled(MODO_SETUP)
+        EDITAR_PARAMETROS : entry / put_actuator_lcd(MODO_SETUP)
         EDITAR_PARAMETROS : do / Leer ADC2 (ganancia) y DIP_SW1..3
 
         GUARDAR_FLASH : GUARDAR_FLASH
@@ -120,7 +120,7 @@ stateDiagram-v2
         ALERTA_SATURACION : entry / put_actuator_status_led(RUN, false)
         ALERTA_SATURACION : entry / put_actuator_buzzer(true)
         ALERTA_SATURACION : entry / put_actuator_matrix(OFF)
-        ALERTA_SATURACION : entry / put_actuator_oled(MODO_FALLA)
+        ALERTA_SATURACION : entry / put_actuator_lcd(MODO_FALLA)
         ALERTA_SATURACION : entry / put_actuator_bt(ALERTA_FALLA)
         ALERTA_SATURACION : do / Monitorear nivel de entrada ADC1
         ALERTA_SATURACION : exit / put_actuator_buzzer(false)
