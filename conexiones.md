@@ -57,7 +57,7 @@ Todas usan pull-up interno del micro (activas en bajo / RESET). Una pata va al p
 | DIP_SW0 | PB5 | CN9 | Pin 5 (D4) | Llave 0: selector de modo (NORMAL / SET_UP). |
 | DIP_SW1 | PB10 | CN9 | Pin 7 (D6) | Llave 1: perfil de visualización (bit 0). |
 | DIP_SW2 | PC7 | CN5 | Pin 2 (D9) | Llave 2: perfil de visualización (bit 1). |
-| DIP_SW3 | PB6 | CN5 | Pin 3 (D10) | Llave 3: telemetría / reserva. |
+| DIP_SW3 | PB6 | CN5 | Pin 3 (D10) | Llave 3: reservada (sin uso en esta versión). |
 
 ## 6. Salidas digitales (Alertas e indicadores)
 
