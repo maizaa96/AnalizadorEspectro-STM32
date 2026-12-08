@@ -126,12 +126,12 @@ stateDiagram-v2
         ALERTA_SATURACION : exit / put_actuator_buzzer(false)
     }
 
-    MODO_NORMAL --> MODO_SET_UP : EV_SYS_BTN_DP_0_DOWN
-    MODO_SET_UP --> MODO_NORMAL : EV_SYS_BTN_DP_0_UP / aplicar_nueva_config()
+    MODO_NORMAL --> MODO_SET_UP : EV_SYS_DP0_PRESSED
+    MODO_SET_UP --> MODO_NORMAL : EV_SYS_DP0_NOT_PRESSED / aplicar_nueva_config()
 
     MODO_NORMAL --> MODO_FALLA : EV_SYS_CLIPPING_CRITICO
     MODO_FALLA --> MODO_NORMAL : EV_SYS_SENAL_EN_RANGO
-    MODO_FALLA --> MODO_SET_UP : EV_SYS_BTN_DP_0_DOWN
+    MODO_FALLA --> MODO_SET_UP : EV_SYS_DP0_PRESSED
 ```
 
 *Figura 1: Diagrama de estados (Statechart) de la máquina de estados principal (`task_system`).*
