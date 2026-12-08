@@ -108,7 +108,7 @@ stateDiagram-v2
         GUARDAR_FLASH : entry / pausar_tim3_adc()
         GUARDAR_FLASH : do / escribir_config_flash()
         GUARDAR_FLASH : exit / reanudar_tim3_adc()
-        GUARDAR_FLASH : exit / put_actuator_oled(GUARDADO_OK)
+        GUARDAR_FLASH : exit / put_actuator_lcd(GUARDADO_OK)
 
         EDITAR_PARAMETROS --> GUARDAR_FLASH : EV_SYS_BTN_OK_DOWN
         GUARDAR_FLASH --> EDITAR_PARAMETROS : EV_FLASH_OK
