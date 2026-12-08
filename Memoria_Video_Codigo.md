@@ -91,8 +91,8 @@ stateDiagram-v2
         ACTUALIZAR_SALIDAS : entry / put_actuator_oled(MODO_NORMAL)
         ACTUALIZAR_SALIDAS : entry / put_actuator_bt(TELEMETRIA_ON)
 
-        ADQUISICION_ACTIVA --> PROCESAR_FHT : EV_SYS_DSP_BUF_READY
-        PROCESAR_FHT --> ACTUALIZAR_SALIDAS : EV_SYS_DSP_DONE
+        ADQUISICION_ACTIVA --> PROCESAR_FHT : EV_DSP_BUF_READY
+        PROCESAR_FHT --> ACTUALIZAR_SALIDAS : EV_DSP_DONE
         ACTUALIZAR_SALIDAS --> ADQUISICION_ACTIVA : Tick 1 ms
     }
 
@@ -110,8 +110,8 @@ stateDiagram-v2
         GUARDAR_FLASH : exit / reanudar_tim3_adc()
         GUARDAR_FLASH : exit / put_actuator_oled(GUARDADO_OK)
 
-        EDITAR_PARAMETROS --> GUARDAR_FLASH : EV_SYS_BTN_OK_PRESSED
-        GUARDAR_FLASH --> EDITAR_PARAMETROS : EV_SYS_FLASH_OK
+        EDITAR_PARAMETROS --> GUARDAR_FLASH : EV_SYS_BTN_OK_DOWN
+        GUARDAR_FLASH --> EDITAR_PARAMETROS : EV_FLASH_OK
     }
 
     state MODO_FALLA {
@@ -213,24 +213,15 @@ $$U = \text{[A COMPLETAR: desarrollo numérico]} = \text{[A COMPLETAR]} \ \%$$
 
 ## 10. Medición de Consumo
 
-En esta sección se evalúa el consumo de corriente del sistema completo, comparando la operación continua sin gestión de energía frente a la estrategia de bajo consumo mediante la instrucción `__WFI()` en el *Super-Loop*.
+El sistema utiliza 3,3 V para el microcontrolador y 5 V para los periféricos y la matriz LED, e ingresa en modo de bajo consumo (Sleep Mode con `__WFI()`) al finalizar cada ciclo del Super-Loop.
 
-En la tabla 4 se presentan las mediciones obtenidas en las líneas de alimentación de 3,3 V (microcontrolador y periféricos lógicos, medidos sobre el puente `JP6` de la NUCLEO-F103RB) y 5 V (fuente externa de la matriz WS2812B).
+| Condición de Alimentación | Modo de Trabajo | Consumo Medido (mA) | Observaciones |
+| :--- | :--- | :--- | :--- |
+| 3.3V (MCU) | Normal (Sin bajo consumo) | [A COMPLETAR] | CPU activa ejecutando el Super-Loop, ADC y FHT. |
+| 3.3V (MCU) | Sleep (Bajo consumo) | [A COMPLETAR] | CPU en Sleep (`__WFI()`), esperando interrupciones. |
+| 5V (Matriz LED) | Normal (Activo) | [A COMPLETAR] | Matriz WS2812B mostrando las 8 bandas de frecuencia. |
+| 5V (Matriz LED) | SET_UP (Reposo) | [A COMPLETAR] | Matriz WS2812B apagada durante la configuración. |
 
-*Tabla 4: Consumo de corriente medido en distintos escenarios de operación.*
-
-| Escenario de medición | Riel 3,3 V (MCU + lógica) | Riel 5 V (Matriz WS2812B) | Potencia total estimada |
-| :--- | :---: | :---: | :---: |
-| Modo `NORMAL` sin `__WFI()` | [A COMPLETAR] mA | [A COMPLETAR] mA | [A COMPLETAR] mW |
-| Modo `NORMAL` con `__WFI()` | [A COMPLETAR] mA | [A COMPLETAR] mA | [A COMPLETAR] mW |
-| Modo `SET_UP` con `__WFI()` | [A COMPLETAR] mA | [A COMPLETAR] mA | [A COMPLETAR] mW |
-
-En la figura 6 se adjuntan las evidencias fotográficas de las mediciones realizadas con instrumental de laboratorio.
-
-![Medición de Consumo](img/medicion_consumo.png)
-
-*Figura 5: [A COMPLETAR: insertar fotografías del amperímetro / osciloscopio durante el ensayo de consumo].*
-
----
+[A COMPLETAR: Pegar capturas del osciloscopio o fotos del miliamperímetro acá]
 
 ## 11. Bibliografía
