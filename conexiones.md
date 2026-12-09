@@ -103,3 +103,32 @@ Resumen de los parámetros configurados en `AnalizadorEspectro.ioc` (reloj del s
 | I2C1 | Standard Mode (100 kHz), NVIC EV y ER en prioridad 2 | Límite máximo del PCF8574; interrupciones habilitadas para DMA. |
 | USART1 | Asíncrono, 9600 baudios, NVIC en prioridad 3 | Comunicación BLE con HM-10 (PA9/PA10). |
 | Reservados | USART2 (PA2/PA3) y SWD (PA13/PA14/PB3) | Libres para Virtual COM y depuración por ST-Link. |
+
+
+
+# Mapa de Pines del Proyecto Analizador de Espectro
+
+A continuación se detalla el conexionado físico (Pinout) diseñado para la placa de desarrollo **STM32 NUCLEO-F103RB**. La asignación de entradas y salidas digitales se encuentra mapeada en el archivo `Core/Inc/board.h`.
+
+## 1. Tabla de Entradas (Inputs)
+
+| Componente | Puerto / Pin STM32 | Estado Lógico Activo | Notas |
+| :--- | :--- | :--- | :--- |
+| **Botón OK (`BTN_OK`)** | `GPIOB`, `PIN_4` | `RESET` (Bajo) | Conector Arduino `D5`. Usa resistencia pull-up interna. |
+| **DIP Switch 0 (`DIP_SW0`)** | `GPIOB`, `PIN_5` | `RESET` (Bajo) | Conector Arduino `D4`. Selector de modo (`NORMAL` / `SET_UP`). |
+| **DIP Switch 1 (`DIP_SW1`)** | `GPIOB`, `PIN_10` | `RESET` (Bajo) | Conector Arduino `D6`. Selección de perfil de visualización (bit 0). |
+| **DIP Switch 2 (`DIP_SW2`)** | `GPIOC`, `PIN_7` | `RESET` (Bajo) | Conector Arduino `D9`. Selección de perfil de visualización (bit 1). |
+| **DIP Switch 3 (`DIP_SW3`)** | `GPIOB`, `PIN_6` | `RESET` (Bajo) | Conector Arduino `D10`. Configuración / reserva. |
+| **ADC: Entrada de Audio** | `GPIOA`, `PIN_0` | Analógico (`ADC1_IN0`) | Conector Arduino `A0`. Audio acondicionado con offset de 1,65 V (muestreo a 32 kHz por DMA). |
+| **ADC: Potenciómetro Ganancia** | `GPIOA`, `PIN_1` | Analógico (`ADC2_IN1`) | Conector Arduino `A1`. Ajuste analógico de ganancia (potenciómetro de 10 kΩ). |
+
+## 2. Tabla de Salidas (Outputs)
+
+| Componente | Puerto / Pin STM32 | Estado Lógico Activo | Notas |
+| :--- | :--- | :--- | :--- |
+| **LED_RUN (`LD2`)** | `GPIOA`, `PIN_5` | `SET` (Alto) | Conector Arduino `D13`. **LD2 integrado** en la placa Nucleo (indicador de modo `NORMAL`). |
+| **Buzzer** | `GPIOA`, `PIN_6` | `SET` (Alto) | Conector Arduino `D12`. Alarma sonora vía transistor BC547, se activa en `MODO_FALLA`. |
+| **Matriz LED WS2812B (Datos)** | `GPIOA`, `PIN_8` | PWM (`TIM1_CH1`) | Conector Arduino `D7`. Señal PWM a 800 kHz por DMA hacia buffer `SN74AHCT125N` y pin `DIN`. |
+
+---
+**Nota sobre I2C y UART:** Adicionalmente, los pines de `I2C1` (display LCD 16×2 con adaptador `PCF8574` en *Standard Mode* a 100 kHz) se configuran en `PB8` (`SCL`, `D15`) y `PB9` (`SDA`, `D14`, ambos tolerantes a 5 V). La comunicación Bluetooth con el módulo HM-10 utiliza `USART1` en `PA9` (`TX`, `D8`) y `PA10` (`RX`, `D2`) a 9600 baudios, dejando libre `USART2` en `PA2` (`TX`) y `PA3` (`RX`) para depuración por el Virtual COM del ST-Link.
