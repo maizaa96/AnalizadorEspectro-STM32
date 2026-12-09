@@ -190,9 +190,9 @@ Se han analizado las tareas y rutinas principales en el peor de los casos (Worst
 | `task_bt_update()` | [A COMPLETAR: Tiempo en µs] |
 | `task_actuator_update()` | [A COMPLETAR: Tiempo en µs] |
 
----
 
-(Nombres generales a definir exactamente lo necesario cuando se defina el app.c en mayor profundidad)
+
+Nombres generales a definir exactamente lo necesario cuando se defina el app.c en mayor profundidad
 ---
 
 ## 9. Factor de Uso ($U$)
