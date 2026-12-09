@@ -30,7 +30,7 @@ En esta sección se detallan los componentes electrónicos seleccionados para el
 
 - **Placa de desarrollo:** STMicroelectronics NUCLEO-F103RB.
 - **Interfaz de entrada del usuario:** un bloque *DIP-Switch* de 4 posiciones para selección de modo de operación y perfil de visualización, un pulsador táctil de confirmación y un potenciómetro lineal de 10 kΩ para el ajuste analógico de ganancia (con capacitor de filtrado de 100 nF).
-- **Indicadores locales:** LED integrado LD2 para estado normal, un LED rojo de 5 mm para indicar falla y un buzzer activo para alerta sonora.
+- **Indicadores locales:** LED integrado LD2 para estado normal y un buzzer activo para alerta sonora.
 
 ### 2.2. Hardware adicional
 
@@ -49,7 +49,7 @@ El firmware del sistema se desarrolló bajo el paradigma **Bare Metal Event-Trig
 
 **Programación Obligatoria:**
 -   **Máquinas de Estados Finitos (FSM):** Arquitectura principal del programa (`task_system`) dividida en estados bien definidos (`NORMAL`, `SET_UP`, `FALLA`) para coordinar el procesamiento espectral y el control de los actuadores sin bloqueos, complementada por FSMs dedicadas para el antirrebote de entradas y control de periféricos.
--   **GPIO:** Configuración y manejo de entradas digitales (pulsador y DIP-Switches con antirrebote por software) y salidas de alerta (LED rojo y buzzer activo).
+-   **GPIO:** Configuración y manejo de entradas digitales (pulsador y DIP-Switches con antirrebote por software) y salidas digitales (LED integrado LD2 y buzzer activo).
 -   **Soft RTC (SysTick) y Bajo Consumo:** Base de tiempos del sistema a partir de interrupciones del `SysTick` cada 1 ms para la temporización de tareas no bloqueantes, ingresando al modo *Sleep* (`__WFI()`) al finalizar cada ciclo del Super-Loop.
 -   **Instrumentación de Tiempos (DWT):** Medición de los tiempos de ejecución (*WCET*, *BCET* y *LET*) mediante el contador de ciclos del núcleo ARM para verificar el cumplimiento del presupuesto temporal de 1 ms.
 
