@@ -164,6 +164,45 @@ void task_system_normal_statechart(void)
         p_task_system_dta->event = get_event_task_system();
     }
 
+    /* 1. Transiciones globales que sacan al sistema de MODO_NORMAL */
+        if (true == p_task_system_dta->flag)
+        {
+            if (EV_SYS_CLIPPING_CRITICO == p_task_system_dta->event)
+            {
+                p_task_system_dta->flag = false;
+
+                /* Acciones de salida de NORMAL y entrada a FALLA */
+                put_actuator_status_led(ID_LED_RUN, false);
+                put_actuator_buzzer(true);
+                put_actuator_matrix(MATRIX_OFF);
+                put_actuator_lcd(MODO_FALLA);
+                put_actuator_bt(BT_ALERTA_FALLA);
+
+                /* Deja listos los estados internos para cuando vuelva o entre a FALLA */
+                p_task_system_dta->state = ST_SYS_ADQUISICION_ACTIVA;
+                task_system_dta_list[FALLA].state = ST_SYS_ALERTA_SATURACION;
+
+                /* Cambia el macroestado activo */
+                task_system_set_mode(FALLA);
+                return;
+            }
+
+            if (EV_SYS_DP0_PRESSED == p_task_system_dta->event)
+            {
+                p_task_system_dta->flag = false;
+
+                put_actuator_status_led(ID_LED_RUN, false);
+                put_actuator_matrix(MATRIX_OFF);
+                put_actuator_lcd(MODO_SETUP);
+
+                p_task_system_dta->state = ST_SYS_ADQUISICION_ACTIVA;
+                task_system_dta_list[SETUP].state = ST_SYS_EDITAR_PARAMETROS;
+
+                task_system_set_mode(SETUP);
+                return;
+            }
+        }
+
     switch (p_task_system_dta->state)
     {
         case ST_SYS_ADQUISICION_ACTIVA:
@@ -203,70 +242,163 @@ void task_system_normal_statechart(void)
 
 void task_system_setup_statechart(void)
 {
-	task_system_dta_t *p_task_system_dta;
+    task_system_dta_t *p_task_system_dta;
+    storage_cfg_t cfg;
 
-	/* Update Task System Data Pointer */
-	p_task_system_dta = &task_system_dta_list[SETUP];
+    /* Update Task System Data Pointer */
+    p_task_system_dta = &task_system_dta_list[SETUP];
 
-	if (true == any_event_task_system())
-	{
-		p_task_system_dta->flag = true;
-		p_task_system_dta->event = get_event_task_system();
-	}
+    if (true == any_event_task_system())
+    {
+        p_task_system_dta->flag = true;
+        p_task_system_dta->event = get_event_task_system();
+    }
 
-	switch (p_task_system_dta->state)
-	{
-		case ST_SYS_EDITAR_PARAMETROS:
-			if (true == p_task_system_dta->flag)
-			{
-				p_task_system_dta->flag = false;
+    /* 1. Transición global: salir de SETUP hacia NORMAL al soltar DIP_SW0 */
+    if ((true == p_task_system_dta->flag) && (EV_SYS_DP0_NOT_PRESSED == p_task_system_dta->event))
+    {
+        p_task_system_dta->flag = false;
 
-				put_actuator_lcd(LCD_MODO_NORMAL);
+        /* Acciones de salida de SETUP y entrada a NORMAL */
+        put_dsp_modo(DSP_MODO_ANALISIS);
+        put_actuator_status_led(ID_LED_RUN, true);
+        put_actuator_buzzer(false);
+        put_actuator_matrix(MATRIX_ESPECTRO);
+        put_actuator_lcd(LCD_MODO_NORMAL);
+        put_actuator_bt(BT_TELEMETRIA_ON);
 
-				task_system_set_mode(NORMAL);
-			}
-			break;
+        /* Reiniciar estados internos */
+        p_task_system_dta->state = ST_SYS_EDITAR_PARAMETROS;
+        task_system_dta_list[NORMAL].state = ST_SYS_ADQUISICION_ACTIVA;
 
-		default:
-			p_task_system_dta->tick  = DEL_SYS_MIN;
-			p_task_system_dta->state = ST_SYS_EDITAR_PARAMETROS;
-			p_task_system_dta->flag = false;
-			break;
-	}
+        task_system_set_mode(NORMAL);
+        return;
+    }
+
+    /* 2. Sub-máquina interna de MODO_SETUP */
+    switch (p_task_system_dta->state)
+    {
+        case ST_SYS_EDITAR_PARAMETROS:
+            if (true == p_task_system_dta->flag)
+            {
+                p_task_system_dta->flag = false;
+
+                if (EV_SYS_DP1_PRESSED == p_task_system_dta->event)
+                {
+                    p_task_system_dta->ganancia = (p_task_system_dta->ganancia + 10) % 110;
+                    put_lcd_parametros(p_task_system_dta->ganancia, p_task_system_dta->perfil);
+                }
+                else if (EV_SYS_DP2_PRESSED == p_task_system_dta->event)
+                {
+                    p_task_system_dta->perfil = (p_task_system_dta->perfil + 1) % 3;
+                    put_lcd_parametros(p_task_system_dta->ganancia, p_task_system_dta->perfil);
+                }
+                else if (EV_SYS_BTN_OK_PRESSED == p_task_system_dta->event)
+                {
+                    /* Pausar TIM3/ADC1 antes de borrar y escribir la Flash */
+                    put_dsp_modo(DSP_MODO_PAUSA);
+                    p_task_system_dta->state = ST_SYS_GUARDAR_FLASH;
+                }
+            }
+            break;
+
+        case ST_SYS_GUARDAR_FLASH:
+            /* Guardar configuración en Flash (bloqueante ~20-40 ms) */
+            cfg.ganancia = p_task_system_dta->ganancia;
+            cfg.perfil   = p_task_system_dta->perfil;
+            cfg.brillo   = p_task_system_dta->brillo;
+
+            if (true == storage_save(&cfg))
+            {
+                put_actuator_lcd(LCD_GUARDADO_OK);
+            }
+
+            p_task_system_dta->state = ST_SYS_EDITAR_PARAMETROS;
+            break;
+
+        default:
+            p_task_system_dta->tick  = DEL_SYS_MIN;
+            p_task_system_dta->state = ST_SYS_EDITAR_PARAMETROS;
+            p_task_system_dta->flag  = false;
+            break;
+    }
 }
 
 void task_system_falla_statechart(void)
 {
-	task_system_dta_t *p_task_system_dta;
+    task_system_dta_t *p_task_system_dta;
 
-	/* Update Task System Data Pointer */
-	p_task_system_dta = &task_system_dta_list[FALLA];
+    /* Update Task System Data Pointer */
+    p_task_system_dta = &task_system_dta_list[FALLA];
 
-	if (true == any_event_task_system())
-	{
-		p_task_system_dta->flag = true;
-		p_task_system_dta->event = get_event_task_system();
-	}
+    if (true == any_event_task_system())
+    {
+        p_task_system_dta->flag = true;
+        p_task_system_dta->event = get_event_task_system();
+    }
 
-	switch (p_task_system_dta->state)
-	{
-		case ST_SYS_ALERTA_SATURACION:
-			if (true == p_task_system_dta->flag)
-			{
-				p_task_system_dta->flag = false;
+    /* 1. Transiciones globales que sacan al sistema de MODO_FALLA */
+    if (true == p_task_system_dta->flag)
+    {
+        /* Retorno automático a NORMAL cuando la señal deja de saturar */
+        if (EV_SYS_SENAL_EN_RANGO == p_task_system_dta->event)
+        {
+            p_task_system_dta->flag = false;
 
-				put_actuator_lcd(LCD_MODO_NORMAL);
+            /* Acciones de salida de FALLA y entrada a NORMAL */
+            put_dsp_modo(DSP_MODO_ANALISIS);
+            put_actuator_buzzer(false);
+            put_actuator_status_led(ID_LED_RUN, true);
+            put_actuator_matrix(MATRIX_ESPECTRO);
+            put_actuator_lcd(LCD_MODO_NORMAL);
+            put_actuator_bt(BT_TELEMETRIA_ON);
 
-				task_system_set_mode(NORMAL);
-			}
-			break;
+            p_task_system_dta->state = ST_SYS_ALERTA_SATURACION;
+            task_system_dta_list[NORMAL].state = ST_SYS_ADQUISICION_ACTIVA;
 
-		default:
-			p_task_system_dta->tick  = DEL_SYS_MIN;
-			p_task_system_dta->state = ST_SYS_ALERTA_SATURACION;
-			p_task_system_dta->flag = false;
-			break;
-	}
+            task_system_set_mode(NORMAL);
+            return;
+        }
+
+        /* Flujo alternativo: pasar a SETUP si el usuario activa DIP_SW0 durante la falla */
+        if (EV_SYS_DP0_PRESSED == p_task_system_dta->event)
+        {
+            p_task_system_dta->flag = false;
+
+            /* Acciones de salida de FALLA y entrada a SETUP */
+            put_dsp_modo(DSP_MODO_PAUSA);
+            put_actuator_buzzer(false);
+            put_actuator_status_led(ID_LED_RUN, false);
+            put_actuator_matrix(MATRIX_OFF);
+            put_actuator_lcd(LCD_MODO_SETUP);
+            put_actuator_bt(BT_TELEMETRIA_OFF);
+
+            p_task_system_dta->state = ST_SYS_ALERTA_SATURACION;
+            task_system_dta_list[SETUP].state = ST_SYS_EDITAR_PARAMETROS;
+
+            task_system_set_mode(SETUP);
+            return;
+        }
+    }
+
+    /* 2. Sub-máquina interna de MODO_FALLA */
+    switch (p_task_system_dta->state)
+    {
+        case ST_SYS_ALERTA_SATURACION:
+            /* Mantiene el monitoreo de nivel de entrada mientras suenan/muestran las alertas */
+            if ((true == p_task_system_dta->flag) && (EV_SYS_BUF_READY == p_task_system_dta->event))
+            {
+                p_task_system_dta->flag = false;
+                put_dsp_modo(DSP_MODO_MONITOREO);
+            }
+            break;
+
+        default:
+            p_task_system_dta->tick  = DEL_SYS_MIN;
+            p_task_system_dta->state = ST_SYS_ALERTA_SATURACION;
+            p_task_system_dta->flag  = false;
+            break;
+    }
 }
 
 void task_system_set_mode(task_system_mode_t task_system_mode)

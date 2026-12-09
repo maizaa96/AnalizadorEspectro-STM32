@@ -1,1 +1,2 @@
 ../app/src/storage.c:13:6:cargar_flash	32	static
+../app/src/storage.c:32:6:storage_save	16	static

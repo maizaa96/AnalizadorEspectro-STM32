@@ -69,7 +69,7 @@ typedef enum task_system_st {ST_SYS_ADQUISICION_ACTIVA,
 							ST_SYS_ACTUALIZAR_SALIDAS,
 							ST_SYS_ALERTA_SATURACION,
 							ST_SYS_EDITAR_PARAMETROS,
-							ST_SYS_BORRAR_FLASH,
+							ST_SYS_GUARDAR_FLASH,
 } task_system_st_t;
 
 typedef struct

@@ -28,3 +28,10 @@ void cargar_flash(uint8_t *ganancia, uint8_t *perfil, uint8_t *brillo)
         *brillo   = 80;
     }
 }
+
+bool storage_save(const storage_cfg_t *cfg)
+{
+    (void)cfg;
+    /* TODO: borrar página y escribir cfg en FLASH_CONFIG_ADDR */
+    return true;
+}

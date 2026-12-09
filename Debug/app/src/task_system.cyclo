@@ -1,6 +1,6 @@
 ../app/src/task_system.c:85:6:task_system_init	3
 ../app/src/task_system.c:122:6:task_system_update	5
-../app/src/task_system.c:154:6:task_system_normal_statechart	10
-../app/src/task_system.c:204:6:task_system_setup_statechart	4
-../app/src/task_system.c:238:6:task_system_falla_statechart	4
-../app/src/task_system.c:272:6:task_system_set_mode	1
+../app/src/task_system.c:154:6:task_system_normal_statechart	13
+../app/src/task_system.c:243:6:task_system_setup_statechart	11
+../app/src/task_system.c:327:6:task_system_falla_statechart	8
+../app/src/task_system.c:404:6:task_system_set_mode	1

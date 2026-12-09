@@ -3141,12 +3141,14 @@ Discarded input sections
  .bss           0x00000000        0x0 ./app/src/storage.o
  .text.cargar_flash
                 0x00000000       0x58 ./app/src/storage.o
- .debug_info    0x00000000      0x13f ./app/src/storage.o
- .debug_abbrev  0x00000000       0xad ./app/src/storage.o
+ .text.storage_save
+                0x00000000       0x14 ./app/src/storage.o
+ .debug_info    0x00000000      0x1bd ./app/src/storage.o
+ .debug_abbrev  0x00000000       0xda ./app/src/storage.o
  .debug_aranges
-                0x00000000       0x20 ./app/src/storage.o
+                0x00000000       0x28 ./app/src/storage.o
  .debug_rnglists
-                0x00000000       0x13 ./app/src/storage.o
+                0x00000000       0x19 ./app/src/storage.o
  .debug_macro   0x00000000       0x8b ./app/src/storage.o
  .debug_macro   0x00000000      0xacc ./app/src/storage.o
  .debug_macro   0x00000000       0x22 ./app/src/storage.o
@@ -3157,10 +3159,10 @@ Discarded input sections
  .debug_macro   0x00000000       0x6a ./app/src/storage.o
  .debug_macro   0x00000000      0x1df ./app/src/storage.o
  .debug_macro   0x00000000       0x16 ./app/src/storage.o
- .debug_line    0x00000000      0x49d ./app/src/storage.o
- .debug_str     0x00000000     0x3e78 ./app/src/storage.o
+ .debug_line    0x00000000      0x4b4 ./app/src/storage.o
+ .debug_str     0x00000000     0x3e99 ./app/src/storage.o
  .comment       0x00000000       0x44 ./app/src/storage.o
- .debug_frame   0x00000000       0x38 ./app/src/storage.o
+ .debug_frame   0x00000000       0x60 ./app/src/storage.o
  .ARM.attributes
                 0x00000000       0x2d ./app/src/storage.o
  .group         0x00000000        0xc ./app/src/task_actuator.o
@@ -3714,19 +3716,19 @@ Discarded input sections
  .text.task_system_update
                 0x00000000       0x44 ./app/src/task_system.o
  .text.task_system_normal_statechart
-                0x00000000       0xb8 ./app/src/task_system.o
+                0x00000000      0x138 ./app/src/task_system.o
  .text.task_system_setup_statechart
-                0x00000000       0x6c ./app/src/task_system.o
+                0x00000000      0x178 ./app/src/task_system.o
  .text.task_system_falla_statechart
-                0x00000000       0x6c ./app/src/task_system.o
+                0x00000000      0x108 ./app/src/task_system.o
  .text.task_system_set_mode
                 0x00000000       0x20 ./app/src/task_system.o
- .debug_info    0x00000000      0x582 ./app/src/task_system.o
- .debug_abbrev  0x00000000      0x20e ./app/src/task_system.o
+ .debug_info    0x00000000      0x659 ./app/src/task_system.o
+ .debug_abbrev  0x00000000      0x24a ./app/src/task_system.o
  .debug_aranges
                 0x00000000       0x48 ./app/src/task_system.o
  .debug_rnglists
-                0x00000000       0x33 ./app/src/task_system.o
+                0x00000000       0x35 ./app/src/task_system.o
  .debug_macro   0x00000000      0x2a0 ./app/src/task_system.o
  .debug_macro   0x00000000      0xacc ./app/src/task_system.o
  .debug_macro   0x00000000      0x22d ./app/src/task_system.o
@@ -3774,8 +3776,8 @@ Discarded input sections
  .debug_macro   0x00000000       0x16 ./app/src/task_system.o
  .debug_macro   0x00000000       0x10 ./app/src/task_system.o
  .debug_macro   0x00000000       0x22 ./app/src/task_system.o
- .debug_line    0x00000000      0xab4 ./app/src/task_system.o
- .debug_str     0x00000000    0x8a78a ./app/src/task_system.o
+ .debug_line    0x00000000      0xbc4 ./app/src/task_system.o
+ .debug_str     0x00000000    0x8a807 ./app/src/task_system.o
  .comment       0x00000000       0x44 ./app/src/task_system.o
  .debug_frame   0x00000000       0xec ./app/src/task_system.o
  .ARM.attributes
